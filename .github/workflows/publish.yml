@@ -18,8 +18,13 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip app
-        run: mkdir _site && unzip -o securebala_app.zip -d _site && ls -la _site
+        with:
+          fetch-depth: 0
+      - name: Unzip newest app archive
+        run: |
+          Z=$(for f in securebala_app*.zip; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -n | tail -1 | cut -d' ' -f2-)
+          echo "Using $Z"
+          mkdir _site && unzip -o "$Z" -d _site && ls -la _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
