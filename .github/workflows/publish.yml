@@ -20,11 +20,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Unzip newest app archive
+      - name: Unzip newest app archive and later patches
         run: |
           Z=$(for f in securebala_app*.zip; do echo "$(git log -1 --format=%ct -- "$f") $f"; done | sort -n | tail -1 | cut -d' ' -f2-)
+          ZT=$(git log -1 --format=%ct -- "$Z")
           echo "Using $Z"
-          mkdir _site && unzip -o "$Z" -d _site && ls -la _site
+          mkdir _site && unzip -o "$Z" -d _site
+          for p in $(ls securebala_patch*.zip 2>/dev/null | sort -V); do
+            PT=$(git log -1 --format=%ct -- "$p")
+            if [ "$PT" -ge "$ZT" ]; then echo "Patch $p"; unzip -o "$p" -d _site; fi
+          done
+          ls -la _site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
